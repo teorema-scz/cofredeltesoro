@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cofre del Tesoro Pirata</title>
+<meta name="claude:search" content="Sorteador con forma de cofre pirata. Cargás nombres o cosas, el cofre se sacude, se abre hacia atrás y muestra cuál salió con un resplandor. Es eliminatorio y permite guardar varios cofres por categorías. Parecido a una ruleta o un sorteador de nombres.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8d9b8;--card:#f6ecd3;--ink:#3a2814;--mute:#7d6847;--line:#cdb88c;--accent:#8c2f1b;--accent-ink:#fff4dc;--gold:#e8b630;--wood:#9a5b24;--wood2:#6e3d14;--inner:#24120a;--lidin:#4a2810;
+--title:"Pirata One",Georgia,"Times New Roman",serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a25;--card:#162a3b;--ink:#f1e6cc;--mute:#a9b7bf;--line:#2c4a60;--accent:#d0482c;--accent-ink:#fff4dc;--wood:#a8652b;--wood2:#7a4518}}
+:root[data-theme="dark"]{--bg:#0e1a25;--card:#162a3b;--ink:#f1e6cc;--mute:#a9b7bf;--line:#2c4a60;--accent:#d0482c;--accent-ink:#fff4dc;--wood:#a8652b;--wood2:#7a4518}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100vh}
+main{max-width:580px;margin:0 auto;padding:18px 14px 40px}
+h1{font-family:var(--title);font-weight:400;font-size:2.1rem;margin:0;text-align:center;letter-spacing:.5px}
+.sub{text-align:center;color:var(--mute);margin:2px 0 12px;font-style:italic}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px}
+button{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer}
+button.tab.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.small{padding:5px 10px;font-size:.85rem;color:var(--mute)}
+.manage{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
+.mrow{display:flex;gap:6px;margin-bottom:8px}
+input{flex:1;min-width:0;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.stage{text-align:center}
+svg{width:min(290px,78%);height:auto;overflow:visible;display:block;margin:0 auto}
+#chest.shake{animation:shake .14s infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes shake{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-6px,0) rotate(-3deg)}50%{transform:translate(0,-3px)}75%{transform:translate(6px,0) rotate(3deg)}100%{transform:translate(0,0) rotate(0)}}
+#lid{transform-box:view-box;transform-origin:120px 100px;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.open #lid{transform:scaleY(.62) scaleX(.9)}
+#lidOut{transition:opacity .35s .15s}#lidIn{opacity:0;transition:opacity .35s .15s}
+.open #lidOut{opacity:0}.open #lidIn{opacity:1}
+#glow{opacity:0;transition:opacity .5s}.open #glow{opacity:1}
+#rays{opacity:0;transition:opacity .6s;transform-box:view-box;transform-origin:120px 100px}
+.open #rays{opacity:.85;animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#result{margin:6px auto 0;min-height:76px;max-width:100%;display:flex;align-items:center;justify-content:center;font-family:var(--title);font-size:2rem;text-align:center;word-break:break-word;padding:10px 18px;border-radius:14px;border:3px solid transparent;opacity:0;transform:translateY(-14px) scale(.8);transition:all .5s cubic-bezier(.2,1.4,.4,1)}
+#result.show{opacity:1;transform:none;background:var(--card);border-color:var(--gold);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 10px 2px rgba(232,182,48,.55);text-shadow:0 0 6px rgba(232,182,48,.6)}50%{box-shadow:0 0 34px 12px rgba(232,182,48,.95);text-shadow:0 0 16px rgba(232,182,48,1)}}
+.btns{display:flex;gap:8px;justify-content:center;margin:14px 0 18px;flex-wrap:wrap}
+button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;font-size:1.05rem;padding:12px 22px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.panel h2{font-family:var(--title);font-weight:400;font-size:1.15rem;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px}
+.chip button{border:0;background:none;padding:0 6px;color:var(--mute);font-size:1.1rem;line-height:1}
+.out .chip{padding-right:12px;text-decoration:line-through;color:var(--mute)}
+.out .chip.new{text-decoration:none;color:var(--ink);border-color:var(--gold);animation:pulse 1.2s ease-in-out 3}
+.hint{color:var(--mute);font-size:.85rem;margin:8px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>☠️ Cofre del Tesoro ☠️</h1>
+<p class="sub">Dejá que el cofre decida.</p>
+
+<div class="tabs" id="tabs"></div>
+<div class="manage" id="manage">
+<button class="small" id="bNew">+ Nuevo cofre</button>
+<button class="small" id="bRen">Renombrar</button>
+<button class="small" id="bDel">Eliminar</button>
+</div>
+<div class="mrow" id="mrow" hidden><input id="mname" maxlength="40" placeholder="Nombre del cofre"><button id="mok">Aceptar</button><button id="mno">Cancelar</button></div>
+
+<div class="stage" id="stage">
+<svg viewBox="0 0 240 190" aria-hidden="true">
+<defs>
+<radialGradient id="rg" gradientUnits="userSpaceOnUse" cx="120" cy="100" r="125"><stop offset="0" stop-color="#ffe27a" stop-opacity=".95"/><stop offset="1" stop-color="#ffd95a" stop-opacity="0"/></radialGradient>
+<linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a22"/><stop offset=".5" stop-color="#8a5527"/><stop offset="1" stop-color="#4a2a10"/></linearGradient>
+<linearGradient id="mt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4f4421"/><stop offset=".5" stop-color="#a69050"/><stop offset="1" stop-color="#4f4421"/></linearGradient>
+<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>
+</defs>
+<g id="chest">
+<ellipse cx="120" cy="184" rx="90" ry="6" fill="#000" opacity=".25"/>
+<g id="rays" fill="url(#rg)"><polygon points="120,100 110,-22 130,-22" transform="rotate(0 120 100)"/><polygon points="120,100 110,-22 130,-22" transform="rotate(30 120 100)"/><polygon points="120,100 110,-22 130,-22" transform="rotate(60 120 100)"/><polygon points="120,100 110,-22 130,-22" transform="rotate(90 120 100)"/><polygon points="120,100 110,-22 130,-22" transform="rotate(120 120 100)"/><polygon points="120,100 110,-22 130,-22" transform="rotate(150 120 100)"/><polygon points="120,100 110,-22 130,-22" transform="rotate(180 120 100)"/><polygon points="120,100 110,-22 130,-22" transform="rotate(210 120 100)"/><polygon points="120,100 110,-22 130,-22" transform="rotate(240 120 100)"/><polygon points="120,100 110,-22 130,-22" transform="rotate(270 120 100)"/><polygon points="120,100 110,-22 130,-22" transform="rotate(300 120 100)"/><polygon points="120,100 110,-22 130,-22" transform="rotate(330 120 100)"/></g>
+<g id="lid">
+<g id="lidOut">
+<path d="M40 100 L40 80 Q40 50 120 50 Q200 50 200 80 L200 100 Z" fill="url(#wd)" stroke="#3b210d" stroke-width="3"/>
+<path d="M46 66 Q120 55 194 66 M41 82 Q120 72 199 82" stroke="#2c1807" stroke-width="1.3" fill="none" opacity=".6"/>
+
+<rect x="62" y="54" width="12" height="46" fill="url(#mt)" stroke="#3a2e12" stroke-width=".8"/><rect x="166" y="54" width="12" height="46" fill="url(#mt)" stroke="#3a2e12" stroke-width=".8"/><circle cx="68" cy="62" r="1.8" fill="#2e2410"/><circle cx="68" cy="78" r="1.8" fill="#2e2410"/><circle cx="68" cy="92" r="1.8" fill="#2e2410"/><circle cx="172" cy="62" r="1.8" fill="#2e2410"/><circle cx="172" cy="78" r="1.8" fill="#2e2410"/><circle cx="172" cy="92" r="1.8" fill="#2e2410"/>
+<rect x="40" y="92" width="160" height="8" fill="#5e4f26" stroke="#3a2e12" stroke-width=".8"/>
+<path d="M40 100 L40 80 Q40 50 120 50 Q200 50 200 80 L200 100 Z" fill="url(#sh)"/>
+</g>
+<path id="lidIn" d="M40 100 L40 80 Q40 50 120 50 Q200 50 200 80 L200 100 Z" fill="var(--lidin)" stroke="#8a7a40" stroke-width="3"/>
+</g>
+<rect x="40" y="100" width="160" height="80" rx="4" fill="url(#wd)" stroke="#3b210d" stroke-width="3"/>
+<rect x="41" y="100" width="158" height="12" fill="var(--inner)"/>
+<ellipse id="glow" cx="120" cy="104" rx="70" ry="9" fill="#ffd95a"/>
+<path d="M41 128H199M41 154H199" stroke="#2c1807" stroke-width="1.5" opacity=".6"/>
+
+
+<rect x="40" y="100" width="8" height="80" fill="url(#mt)" stroke="#3a2e12" stroke-width=".8"/>
+<rect x="192" y="100" width="8" height="80" fill="url(#mt)" stroke="#3a2e12" stroke-width=".8"/>
+<rect x="62" y="100" width="12" height="80" fill="url(#mt)" stroke="#3a2e12" stroke-width=".8"/><rect x="166" y="100" width="12" height="80" fill="url(#mt)" stroke="#3a2e12" stroke-width=".8"/><circle cx="68" cy="110" r="1.8" fill="#2e2410"/><circle cx="68" cy="126" r="1.8" fill="#2e2410"/><circle cx="68" cy="142" r="1.8" fill="#2e2410"/><circle cx="68" cy="158" r="1.8" fill="#2e2410"/><circle cx="68" cy="172" r="1.8" fill="#2e2410"/><circle cx="172" cy="110" r="1.8" fill="#2e2410"/><circle cx="172" cy="126" r="1.8" fill="#2e2410"/><circle cx="172" cy="142" r="1.8" fill="#2e2410"/><circle cx="172" cy="158" r="1.8" fill="#2e2410"/><circle cx="172" cy="172" r="1.8" fill="#2e2410"/>
+<rect x="40" y="172" width="160" height="8" fill="#5e4f26" stroke="#3a2e12" stroke-width=".8"/>
+<rect x="106" y="106" width="28" height="32" rx="3" fill="url(#mt)" stroke="#3a2e12" stroke-width="1.2"/>
+<circle cx="120" cy="120" r="4" fill="#1c1408"/><path d="M118.5 122 L121.5 122 L122.5 130 L117.5 130 Z" fill="#1c1408"/>
+<rect x="40" y="100" width="160" height="80" rx="4" fill="url(#sh)"/>
+</g>
+</svg>
+<div id="result" aria-live="polite"></div>
+</div>
+
+<div class="btns">
+<button class="main" id="go">⚓ Sacudir y abrir</button>
+<button id="reset">Devolver todo al cofre</button>
+</div>
+
+<div class="panel">
+<div class="ph"><h2>Tesoros dentro (<span id="n">0</span>)</h2><button class="small" id="hide">Ocultar</button></div>
+<div class="mrow"><input id="inp" placeholder="Escribí un nombre o cosa" autocomplete="off"><button id="add">Agregar</button></div>
+<p class="hint">Podés pegar varios separados por coma o por renglón. Todo se guarda en este navegador.</p>
+<div class="chips" id="inside"></div>
+</div>
+
+<div class="panel out">
+<div class="ph"><h2>Ya salieron (<span id="m">0</span>)</h2></div>
+<div class="chips" id="outside"></div>
+</div>
+</main>
+
+<script>
+(function(){
+var KEY='cofres-pirata-v1',S={chests:[],cur:null},busy=false,mode=null,delArm=false,delT=null;
+var $=function(i){return document.getElementById(i)};
+var stage=$('stage'),chest=$('chest'),result=$('result'),go=$('go');
+function mk(n){return{id:'c'+Date.now()+Math.floor(Math.random()*1e4),name:n,inside:[],outside:[],hidden:false}}
+function load(){
+  try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&Array.isArray(d.chests)&&d.chests.length)S=d}}catch(e){}
+  if(!S.chests.length)S={chests:[mk('Mi cofre')],cur:null};
+  if(!S.chests.some(function(c){return c.id===S.cur}))S.cur=S.chests[0].id;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function cur(){return S.chests.filter(function(c){return c.id===S.cur})[0]}
+function closeChest(){stage.classList.remove('open');result.classList.remove('show')}
+
+function chip(t,x){
+  var c=document.createElement('span');c.className='chip';
+  c.appendChild(document.createTextNode(t));
+  if(x){var b=document.createElement('button');b.textContent='×';b.setAttribute('aria-label','Quitar');b.onclick=x;c.appendChild(b)}
+  return c;
+}
+function render(fresh){
+  var c=cur(),i;
+  var tabs=$('tabs');tabs.innerHTML='';
+  S.chests.forEach(function(ch){
+    var b=document.createElement('button');b.className='tab'+(ch.id===S.cur?' on':'');
+    b.textContent=ch.name;
+    b.onclick=function(){if(busy||ch.id===S.cur)return;S.cur=ch.id;mode=null;closeChest();save();render()};
+    tabs.appendChild(b);
+  });
+  $('mrow').hidden=!mode;
+  $('bDel').textContent=delArm?'¿Seguro? Tocá otra vez':'Eliminar';
+  var a=$('inside'),b2=$('outside');a.innerHTML='';b2.innerHTML='';
+  if(c.hidden){
+    if(c.inside.length)a.appendChild(chip('🔒 '+c.inside.length+(c.inside.length===1?' tesoro oculto':' tesoros ocultos')));
+  }else{
+    c.inside.forEach(function(t,k){a.appendChild(chip(t,function(){if(busy)return;c.inside.splice(k,1);save();render()}))});
+  }
+  c.outside.forEach(function(t,k){
+    var e=chip(t);if(fresh&&k===c.outside.length-1)e.className+=' new';b2.appendChild(e);
+  });
+  $('hide').textContent=c.hidden?'Mostrar':'Ocultar';
+  $('n').textContent=c.inside.length;$('m').textContent=c.outside.length;
+  go.disabled=busy||!c.inside.length;
+}
+function addItems(){
+  var c=cur();
+  $('inp').value.split(/[\n,;]+/).forEach(function(s){s=s.trim();if(s)c.inside.push(s)});
+  $('inp').value='';save();render();$('inp').focus();
+}
+$('add').onclick=addItems;
+$('inp').addEventListener('keydown',function(e){if(e.key==='Enter')addItems()});
+$('hide').onclick=function(){var c=cur();c.hidden=!c.hidden;save();render()};
+
+function rnd(n){
+  if(window.crypto&&crypto.getRandomValues){var u=new Uint32Array(1);crypto.getRandomValues(u);return u[0]%n}
+  return Math.floor(Math.random()*n);
+}
+go.onclick=function(){
+  var c=cur();if(busy||!c.inside.length)return;
+  busy=true;go.disabled=true;closeChest();
+  chest.classList.add('shake');
+  setTimeout(function(){
+    chest.classList.remove('shake');
+    var pick=c.inside.splice(rnd(c.inside.length),1)[0];
+    c.outside.push(pick);save();
+    result.textContent='✨ '+pick+' ✨';
+    stage.classList.add('open');
+    setTimeout(function(){result.classList.add('show')},350);
+    busy=false;render(true);
+  },1500);
+};
+$('reset').onclick=function(){
+  if(busy)return;var c=cur();
+  c.inside=c.inside.concat(c.outside);c.outside=[];closeChest();save();render();
+};
+
+function openMode(m){
+  if(busy)return;mode=(mode===m)?null:m;
+  $('mname').value=(mode==='ren')?cur().name:'';
+  render();if(mode)$('mname').focus();
+}
+$('bNew').onclick=function(){openMode('new')};
+$('bRen').onclick=function(){openMode('ren')};
+$('mno').onclick=function(){mode=null;render()};
+function okName(){
+  var n=$('mname').value.trim();if(!n)return;
+  if(mode==='new'){var c=mk(n);S.chests.push(c);S.cur=c.id;closeChest()}
+  else if(mode==='ren'){cur().name=n}
+  mode=null;save();render();
+}
+$('mok').onclick=okName;
+$('mname').addEventListener('keydown',function(e){if(e.key==='Enter')okName()});
+$('bDel').onclick=function(){
+  if(busy)return;
+  if(!delArm){delArm=true;render();delT=setTimeout(function(){delArm=false;render()},3500);return}
+  clearTimeout(delT);delArm=false;
+  S.chests=S.chests.filter(function(c){return c.id!==S.cur});
+  if(!S.chests.length)S.chests=[mk('Mi cofre')];
+  S.cur=S.chests[0].id;mode=null;closeChest();save();render();
+};
+load();render();
+})();
+</script>
+</body>
+</html>
